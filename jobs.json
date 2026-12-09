@@ -1,16 +1,6 @@
 {
-  "updated": "2026-12-09T12:58:48.580Z",
+  "updated": "2026-12-09T13:01:20.393Z",
   "jobs": [
-    {
-      "id": "it-bengaluru-ymzn",
-      "title": "IT",
-      "brand": "Corporate Office",
-      "location": "Bengaluru",
-      "department": "IT",
-      "type": "Full time",
-      "status": "open",
-      "description": "IT TEST"
-    },
     {
       "id": "front-office-executive-bengaluru",
       "title": "Front Office Executive",
