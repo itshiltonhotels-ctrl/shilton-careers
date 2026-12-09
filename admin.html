@@ -56,14 +56,16 @@ dialog form{padding:26px}dialog h3{margin:0 0 6px}.acts{display:flex;gap:12px;ju
 <p style="margin-top:20px"><button class="pri" id="go">Sign in</button></p>
 <div class="err" id="lerr"></div>
 <details><summary>How to create the access token (administrator)</summary>
+<p class="note"><b>Recommended: the website owner creates one token and gives it to HR.</b> A token made by an invited team member usually can open this page but cannot save.</p>
 <ol>
-<li>Sign in to GitHub, click your profile picture, then <b>Settings</b>.</li>
+<li>Sign in to GitHub <b>as the owner account (itshiltonhotels-ctrl)</b>, click your profile picture, then <b>Settings</b>.</li>
 <li>Open <b>Developer settings → Personal access tokens → Fine-grained tokens → Generate new token</b>.</li>
-<li>Name it “Careers admin”, set an expiry (for example 90 days).</li>
+<li>Name it “Careers admin” and set an expiry (for example 90 days).</li>
 <li>Under <b>Repository access</b> choose <b>Only select repositories</b> and pick <b>shilton-careers</b>.</li>
 <li>Under <b>Permissions → Repository permissions</b>, set <b>Contents</b> to <b>Read and write</b>.</li>
-<li>Click <b>Generate token</b>, copy it and give it to the HR team member. Each person should use their own token.</li>
-</ol></details>
+<li>Click <b>Generate token</b>, copy it (it starts with <code>github_pat_</code>) and give it to the HR team member privately.</li>
+</ol>
+<p class="note"><b>If an HR member must use their own GitHub account:</b> they must first accept the collaborator invitation, then create a <b>classic</b> token (Developer settings → Tokens (classic) → Generate new token) and tick only <b>public_repo</b>.</p></details>
 </section>
 
 <section id="dash" class="hide">
@@ -161,10 +163,12 @@ $('#pub').onclick=async()=>{
   try{
     const r=await api(cpath(),{method:'PUT',body:JSON.stringify(body)});
     if(r.ok){const j=await r.json();sha=j.content.sha;fresh=false;setDirty(false);banner('Saved. The careers page will show these changes within one to two minutes.','ok');toast('Saved to website');return}
+    let gh='';try{gh=(await r.json()).message||''}catch(_){}
     let m='Saving failed ('+r.status+').';
     if(r.status===401)m='Your token has expired. Disconnect and sign in again with a new token.';
-    else if(r.status===403||r.status===404)m='This token is not allowed to save changes. It needs “Contents: Read and write” on the careers repository.';
+    else if(r.status===403||r.status===404)m='This token can open the page but is not allowed to save. Ask the website owner for a token created from the owner account (see “How to create the access token”), or a classic token with the “public_repo” permission.';
     else if(r.status===409||r.status===422)m='The jobs list was changed by someone else. Click Reload to get the latest version (your unsaved edits will be lost, so download a Backup first if needed).';
+    if(gh)m+=' GitHub says: “'+gh+'”.';
     banner(esc(m)+(r.status===409||r.status===422?' <button class="lnk" id="rl">Reload</button>':''),'warn');
     const rl=$('#rl');if(rl)rl.onclick=async()=>{try{await load();render();toast('Reloaded latest jobs')}catch(e){banner(esc(e.message),'warn')}};
   }catch(e){banner('Could not reach GitHub. Please check your internet connection and try again.','warn')}
